@@ -257,6 +257,42 @@
         "Halaman warisan dan penawaran reseller"
       ],
       "fakta": "Dupa Keraton Rp35.000 eceran (Rp28.000 reseller), Dupa Lanus Rp10.000 eceran (Rp7.800 reseller). Pengiriman ke seluruh dunia."
+    },
+    {
+      "slug": "dubai-chewy",
+      "nama": "Dubai Chocolate Dadu Redina",
+      "bidang": "Cokelat dadu kunafa",
+      "kota": "Balaraja, Tangerang",
+      "url": "https://dubaichocolatedadu-redina.pages.dev",
+      "domain": "dubaichocolatedadu-redina.pages.dev",
+      "ringkas": "Cokelat dadu kunafa dalam tiga rasa dan empat ukuran. Lembar pesanan menghitung total sendiri, lalu mengirim pesanan lengkap ke WhatsApp.",
+      "masalah": "Tiga rasa dan empat ukuran dengan harga per pack berbeda gampang membingungkan. Ketentuan ambil sendiri dan COD juga ditanyakan berulang lewat chat.",
+      "solusi": "Rasa dan ukuran dipilih langsung di halaman, jumlah diatur, dan perkiraan total muncul di lembar pesanan. Ketentuan ambil di toko dan COD ditulis jelas, lalu tombol WhatsApp mengirim pesanan yang sudah terisi.",
+      "isi": [
+        "Tiga rasa: tiramisu, stroberi, dan matcha",
+        "Empat ukuran dengan harga per pack dan per pcs",
+        "Lembar pesanan dengan perkiraan total dan ongkir COD",
+        "Alamat toko dan jam buka setiap hari"
+      ],
+      "fakta": "Mulai Rp16.000 per pack, dibungkus foil emas satu per satu. Ambil di toko tanpa minimal, buka setiap hari 09.00 sampai 18.00."
+    },
+    {
+      "slug": "nova-cleaning",
+      "nama": "Nova Cleaning",
+      "bidang": "Jasa cleaning",
+      "kota": "Jakarta dan Bekasi",
+      "url": "https://novacleaning-id.pages.dev",
+      "domain": "novacleaning-id.pages.dev",
+      "ringkas": "Enam layanan cleaning dengan tarif per jam yang sama. Kalkulator di beranda menghitung perkiraan biaya sebelum pemesan menghubungi WhatsApp.",
+      "masalah": "Harga jasa cleaning biasanya baru ketahuan setelah berkali-kali bertanya. Calon pelanggan ragu memesan karena tidak tahu perkiraan biayanya.",
+      "solusi": "Pelanggan memilih layanan, durasi, dan jarak, lalu perkiraan total langsung tampil. Daftar harga, area layanan, dan cara pesan ditulis terbuka, dan tombol WhatsApp membawa hitungan itu ke chat.",
+      "isi": [
+        "Kalkulator tarif per jam dan ongkir",
+        "Daftar harga bertingkat, makin lama makin hemat",
+        "Cara pesan tiga langkah lewat WhatsApp",
+        "Area layanan, foto hasil kerja, dan tanya jawab"
+      ],
+      "fakta": "Tarif mulai Rp75.000 per jam, minimal 2 jam, ongkir gratis sampai 10 km. Melayani Jakarta dan Bekasi."
     }
   ],
   "paket": [
