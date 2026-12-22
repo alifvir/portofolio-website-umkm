@@ -1012,8 +1012,8 @@ def sitemap():
 def main():
     kosongkan(DIST)
     os.makedirs(IMG, exist_ok=True)
-    shutil.copy(os.path.join(SRC, "og-spesialis-umkm.png"), os.path.join(IMG, "og-spesialis-umkm.png"))
     g = siapkan_gambar()
+    shutil.copy(os.path.join(SRC, "og-spesialis-umkm.png"), os.path.join(IMG, "og-spesialis-umkm.png"))
 
     tulis("index.html", halaman_beranda(g))
     tulis("portofolio/index.html", halaman_portofolio(g))
