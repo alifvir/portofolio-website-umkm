@@ -146,13 +146,13 @@ def skema_umum():
         "alternateName": PERAN,
         "description": (
             "Jasa pembuatan website untuk usaha mikro, kecil, dan menengah di Tangerang "
-            "dan sekitarnya. Paket UMKM mulai Rp250.000 dengan kode promo, bayar setelah "
+            "dan sekitarnya. Paket UMKM mulai Rp300.000 dengan kode promo, bayar setelah "
             "website jadi."
         ),
         "url": URL or None,
         "telephone": "+" + WA,
         "email": "alifvir78@gmail.com",
-        "priceRange": "Rp250.000 - Rp6.000.000",
+        "priceRange": "Rp300.000 - Rp6.000.000",
         "currenciesAccepted": "IDR",
         "paymentAccepted": "Transfer bank, dompet digital",
         "areaServed": [
@@ -298,9 +298,12 @@ def kepala(judul, deskripsi, aktif, path, skema=()):
 <meta property="og:site_name" content="{escape(NAMA)}">
 <meta property="og:title" content="{escape(judul)}">
 <meta property="og:description" content="{escape(deskripsi)}">
-<meta property="og:image" content="/assets/img/{SOROT}-desktop.webp">
+<meta property="og:image" content="{URL}/assets/img/og-spesialis-umkm.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 {og_url}
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{URL}/assets/img/og-spesialis-umkm.png">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1009,6 +1012,7 @@ def sitemap():
 def main():
     kosongkan(DIST)
     os.makedirs(IMG, exist_ok=True)
+    shutil.copy(os.path.join(SRC, "og-spesialis-umkm.png"), os.path.join(IMG, "og-spesialis-umkm.png"))
     g = siapkan_gambar()
 
     tulis("index.html", halaman_beranda(g))

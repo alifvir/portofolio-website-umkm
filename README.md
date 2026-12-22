@@ -41,8 +41,8 @@ berubah seketika, dan hitungan mundur muncul.
 
 | Kode | Paket | Harga normal | Dengan kode | Masa berlaku | Cara masuk |
 |---|---|---|---|---|---|
-| `UMKMMAJU` | Website UMKM | Rp500.000 | Rp250.000 | 7 hari | diketik atau tautan |
-| `THREADS50` | Website UMKM | Rp500.000 | Rp250.000 | **14 hari** | **hanya tautan** |
+| `UMKMMAJU` | Website UMKM | Rp600.000 | Rp300.000 | 7 hari | diketik atau tautan |
+| `THREADS50` | Website UMKM | Rp600.000 | Rp300.000 | **14 hari** | **hanya tautan** |
 | `MURAHBANGET` | Company Profile | Rp1.200.000 | Rp600.000 | 7 hari | diketik atau tautan |
 
 Masa berlaku bisa beda per kode: isi `masa_hari` pada entri kode. Kode tanpa `masa_hari`
@@ -104,7 +104,7 @@ Yang perlu diketahui:
    dan di bilah atas. Kartu paket lain tidak berubah.
 5. Hitungan mundur berjalan tiap detik. Tidak ada tombol batal.
 
-### Satu perangkat, satu kali klaim
+### Satu perangkat, satu klaim per paket (diubah 15 Des 2026)
 
 Setelah hitungan mundur habis, **perangkat itu tidak bisa memakai harga promo lagi**.
 Bukan hanya harga yang kembali normal, tapi formulirnya juga dinonaktifkan dan
@@ -258,3 +258,11 @@ Semua dijalankan, bukan diasumsikan:
 Sama dengan `DESIGN.md`: tidak ada testimoni atau statistik karangan, tidak ada emoji,
 tidak ada em dash, tidak ada tombol mati. Semua tangkapan layar adalah situs klien yang
 benar-benar online dan bisa dibuka.
+
+#### Catatan perubahan 15 Des 2026
+
+Klaim sekarang dikunci per paket, bukan per perangkat. Sudah memakai `UMKMMAJU`
+(Website UMKM) tetap boleh memakai `MURAHBANGET` (Company Profile), tetapi tidak bisa
+memakai kode Website UMKM kedua (termasuk `THREADS50`). Kalimat "satu perangkat hanya
+bisa mengklaim satu kode" di atas berlaku per paket. localStorage `promoWebsiteUMKM`
+sekarang berisi peta `{umkm: {...}, profil: {...}}`; format lama otomatis dibaca.

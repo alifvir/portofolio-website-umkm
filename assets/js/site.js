@@ -1,8 +1,10 @@
 // Menu ponsel dan kode promo.
 //
-// Aturan promo: satu perangkat hanya boleh mengklaim satu kode, sekali.
-// Setelah hitungan mundur habis, perangkat itu tidak bisa memakai harga promo
-// lagi selamanya. Penandanya disimpan di localStorage, bukan hanya dihapus,
+// Aturan promo: satu perangkat boleh mengklaim satu kode PER PAKET, sekali.
+// Sudah memakai UMKMMAJU (Website UMKM) tetap boleh memakai MURAHBANGET
+// (Company Profile), tetapi tidak bisa memakai kode Website UMKM kedua.
+// Setelah hitungan mundur sebuah paket habis, paket itu tidak bisa dipromo lagi
+// di perangkat tersebut. Penandanya disimpan di localStorage, bukan dihapus,
 // jadi memuat ulang halaman tidak mengembalikan promo.
 //
 // Tidak ada server, jadi tidak ada data pribadi yang dikirim ke mana pun.
@@ -139,26 +141,38 @@
     return dua(h) + ":" + dua(m) + ":" + dua(s);
   }
 
-  /* Tiga keadaan yang disimpan:
-       belum pernah klaim  -> tidak ada apa-apa di localStorage
-       sedang berjalan     -> {habis} masih di depan
-       sudah pernah klaim  -> {habis} sudah lewat, dan penandanya SENGAJA
-                              dibiarkan ada supaya tidak bisa klaim ulang */
-  function baca() {
+  /* Yang disimpan: satu klaim per PAKET, dikunci menurut nama paket.
+       {umkm: {kode, paket, mulai, habis}, profil: {...}}
+     Penanda yang sudah kedaluwarsa SENGAJA dibiarkan, supaya paket yang sama
+     tidak bisa diklaim ulang. Paket lain yang belum pernah diklaim tetap boleh
+     memakai kodenya sendiri. Format lama (satu objek {kode, habis}) dibaca
+     sebagai klaim untuk paketnya. */
+  function bacaSemua() {
     try {
       var teks = localStorage.getItem(SIMPAN);
-      if (!teks) return null;
+      if (!teks) return {};
       var d = JSON.parse(teks);
-      if (!d || !d.kode || !d.habis) return null;
-      return d;
+      if (!d || typeof d !== "object") return {};
+      var hasil = {};
+      if (d.kode && d.habis) {
+        hasil[d.paket || "umkm"] = d;
+        return hasil;
+      }
+      Object.keys(d).forEach(function (k) {
+        var e = d[k];
+        if (e && e.kode && e.habis) hasil[k] = e;
+      });
+      return hasil;
     } catch (e) {
-      return null;
+      return {};
     }
   }
 
-  function simpan(d) {
+  var klaimMap = bacaSemua();
+
+  function simpanSemua() {
     try {
-      localStorage.setItem(SIMPAN, JSON.stringify(d));
+      localStorage.setItem(SIMPAN, JSON.stringify(klaimMap));
     } catch (e) {
       /* mode privat: promo tetap jalan selama halaman terbuka */
     }
@@ -174,95 +188,24 @@
   var semuaCoret = Array.prototype.slice.call(document.querySelectorAll("[data-coret]"));
   var semuaHitung = Array.prototype.slice.call(document.querySelectorAll("[data-hitung]"));
 
-  function terapkan(aktifkah, paketKode) {
-    semuaHarga.forEach(function (el) {
-      var paket = el.getAttribute("data-paket");
-      var promo = Number(el.getAttribute("data-harga-promo") || 0);
-      var asli = el.getAttribute("data-asli");
-
-      if (!promo) {
-        el.innerHTML = asli;
-        return;
-      }
-
-      if (aktifkah && paketKode === paket) {
-        el.innerHTML = rupiah(promo);
-      } else {
-        el.innerHTML = asli;
-      }
+  function daftarPaketPromo() {
+    var u = [];
+    daftarKode.forEach(function (k) {
+      if (u.indexOf(k.paket) < 0) u.push(k.paket);
     });
-
-    semuaCoret.forEach(function (el) {
-      el.hidden = !(aktifkah && el.getAttribute("data-coret") === paketKode);
-    });
-
-    semuaHitung.forEach(function (el) {
-      el.hidden = !(aktifkah && el.getAttribute("data-hitung") === paketKode);
-    });
+    return u;
   }
 
-  var jeda = null;
-
-  function segarkanHitungan(habis) {
-    var teks = sisaTeks(habis);
-    if (waktu) waktu.textContent = teks;
-    semuaHitung.forEach(function (el) {
-      var isi = el.querySelector("[data-sisa]");
-      if (isi) isi.textContent = teks;
-    });
+  function klaimAktif(paket) {
+    var d = klaimMap[paket];
+    return d && Date.now() < d.habis ? d : null;
   }
 
-  function tampilkanAktif(d, cocok) {
-    if (form) form.hidden = true;
-    if (aktif) aktif.hidden = false;
-    if (pesan) pesan.hidden = true;
-
-    if (teksAktif) {
-      /* Kode kampanye tidak ditulis di bilah atas, supaya tidak ikut terbaca
-         orang lain di layar. Yang tampil hanya besar potongannya. */
-      teksAktif.textContent = cocok.hanya_tautan
-        ? "Kode promo aktif, " + cocok.diskon + "%"
-        : "Kode " + cocok.kode + " aktif, " + cocok.diskon + "%";
-      teksAktif.setAttribute("title", "Berlaku untuk " + cocok.label);
+  function cariKode(isi) {
+    for (var i = 0; i < daftarKode.length; i++) {
+      if (daftarKode[i].kode === isi) return daftarKode[i];
     }
-
-    terapkan(true, cocok.paket);
-    segarkanHitungan(d.habis);
-
-    if (jeda) clearInterval(jeda);
-    jeda = setInterval(function () {
-      var masih = baca();
-      if (!masih || Date.now() >= masih.habis) {
-        if (jeda) {
-          clearInterval(jeda);
-          jeda = null;
-        }
-        habiskan();
-        return;
-      }
-      segarkanHitungan(masih.habis);
-    }, 1000);
-  }
-
-  /* Hitungan selesai: harga kembali normal, dan kode TIDAK dihapus dari
-     localStorage. Justru penandanya yang mencegah perangkat ini memakai
-     harga promo lagi. Formulirnya dinonaktifkan, bukan disembunyikan, karena
-     pesan penjelasnya ada di dalam formulir itu. */
-  function habiskan() {
-    terapkan(false, null);
-    if (input) input.value = "";
-    if (aktif) aktif.hidden = true;
-    if (form) {
-      var isi = form.querySelectorAll("input, button");
-      for (var i = 0; i < isi.length; i++) {
-        isi[i].disabled = true;
-        isi[i].setAttribute("aria-disabled", "true");
-      }
-    }
-    tulisPesan(
-      "Jatah promo di perangkat ini sudah terpakai. Harga promo tidak bisa dipakai lagi di sini.",
-      true
-    );
+    return null;
   }
 
   function tulisPesan(teks, salah) {
@@ -272,11 +215,99 @@
     pesan.setAttribute("data-salah", salah ? "true" : "false");
   }
 
-  function cariKode(isi) {
-    for (var i = 0; i < daftarKode.length; i++) {
-      if (daftarKode[i].kode === isi) return daftarKode[i];
+  var jeda = null;
+
+  /* Menggambar ulang seluruh halaman dari klaimMap. Dipanggil tiap detik. */
+  function segarkan() {
+    var aktifs = [];
+    daftarPaketPromo().forEach(function (p) {
+      var d = klaimAktif(p);
+      if (d) aktifs.push(d);
+    });
+
+    semuaHarga.forEach(function (el) {
+      var promo = Number(el.getAttribute("data-harga-promo") || 0);
+      var asli = el.getAttribute("data-asli");
+      var d = promo ? klaimAktif(el.getAttribute("data-paket")) : null;
+      el.innerHTML = d ? rupiah(promo) : asli;
+    });
+
+    semuaCoret.forEach(function (el) {
+      el.hidden = !klaimAktif(el.getAttribute("data-coret"));
+    });
+
+    semuaHitung.forEach(function (el) {
+      var d = klaimAktif(el.getAttribute("data-hitung"));
+      el.hidden = !d;
+      var isi = el.querySelector("[data-sisa]");
+      if (d && isi) isi.textContent = sisaTeks(d.habis);
+    });
+
+    /* Bilah atas: ringkasan kode yang sedang aktif. */
+    if (aktif) aktif.hidden = aktifs.length === 0;
+    if (aktifs.length) {
+      var paling = aktifs[0];
+      aktifs.forEach(function (d) {
+        if (d.habis < paling.habis) paling = d;
+      });
+      if (teksAktif) {
+        if (aktifs.length === 1) {
+          var c = cariKode(paling.kode);
+          if (c) {
+            /* Kode kampanye tidak ditulis di bilah atas, supaya tidak ikut
+               terbaca orang lain di layar. Yang tampil hanya besar potongannya. */
+            teksAktif.textContent = c.hanya_tautan
+              ? "Kode promo aktif, " + c.diskon + "%"
+              : "Kode " + c.kode + " aktif, " + c.diskon + "%";
+            teksAktif.setAttribute("title", "Berlaku untuk " + c.label);
+          }
+        } else {
+          teksAktif.textContent = aktifs.length + " kode promo aktif";
+          teksAktif.setAttribute(
+            "title",
+            aktifs
+              .map(function (d) {
+                var c = cariKode(d.kode);
+                return c ? c.label : d.paket;
+              })
+              .join(", ")
+          );
+        }
+      }
+      if (waktu) waktu.textContent = sisaTeks(paling.habis);
     }
-    return null;
+
+    /* Formulir: tetap terbuka selama masih ada paket yang belum diklaim. */
+    var belum = daftarPaketPromo().filter(function (p) {
+      return !klaimMap[p];
+    });
+    if (form) {
+      var habisSemua = belum.length === 0;
+      form.hidden = habisSemua && aktifs.length > 0;
+      var isiForm = form.querySelectorAll("input, button");
+      for (var i = 0; i < isiForm.length; i++) {
+        isiForm[i].disabled = habisSemua;
+        if (habisSemua) isiForm[i].setAttribute("aria-disabled", "true");
+        else isiForm[i].removeAttribute("aria-disabled");
+      }
+      if (habisSemua && aktifs.length === 0) {
+        if (input) input.value = "";
+        tulisPesan(
+          "Jatah promo di perangkat ini sudah terpakai. Harga promo tidak bisa dipakai lagi di sini.",
+          true
+        );
+      }
+    }
+
+    if (!aktifs.length && jeda) {
+      clearInterval(jeda);
+      jeda = null;
+    }
+  }
+
+  function mulaiDetik() {
+    if (jeda) return;
+    jeda = setInterval(segarkan, 1000);
   }
 
   /* Kode kampanye bertanda `hanya_tautan` cuma boleh masuk lewat ?kode=.
@@ -289,23 +320,9 @@
   }
 
   /* Dipakai dua pintu: formulir di bilah atas, dan tautan referal ?kode=...
-     Keduanya berbagi penolakan klaim kedua, tapi pintunya beda: formulir
-     menolak kode `hanya_tautan`, tautan tidak. */
+     Aturannya: satu klaim per paket. Kode untuk paket yang belum pernah
+     diklaim di perangkat ini tetap diterima, walau paket lain sudah dipakai. */
   function klaim(mentah, dariTautan) {
-    /* Sudah pernah klaim di perangkat ini? Tolak, apa pun kodenya. */
-    var lama = baca();
-    if (lama) {
-      if (Date.now() >= lama.habis) {
-        habiskan();
-        return false;
-      }
-      var lamaCocok = cariKode(lama.kode);
-      if (lamaCocok) {
-        tampilkanAktif(lama, lamaCocok);
-        return true;
-      }
-    }
-
     var isi = (mentah || "").trim().toUpperCase();
 
     if (!isi) {
@@ -319,15 +336,40 @@
       return false;
     }
 
+    var lama = klaimMap[cocok.paket];
+    if (lama) {
+      if (lama.kode === cocok.kode && Date.now() < lama.habis) {
+        /* Kode yang sama dibuka lagi (refresh tautan): sudah aktif, bukan galat. */
+        if (dariTautan) {
+          if (pesan) pesan.hidden = true;
+        } else {
+          tulisPesan("Kode " + cocok.kode + " sudah aktif. Harganya sudah berlaku di halaman ini.", false);
+        }
+        segarkan();
+        mulaiDetik();
+        return true;
+      }
+      tulisPesan(
+        "Promo " +
+          cocok.label +
+          " sudah pernah dipakai di perangkat ini. Kode untuk paket lain masih bisa dipakai.",
+        true
+      );
+      return false;
+    }
+
     var sekarang = Date.now();
-    var d = {
+    klaimMap[cocok.paket] = {
       kode: cocok.kode,
       paket: cocok.paket,
       mulai: sekarang,
       habis: sekarang + masaUntuk(cocok) * HARI,
     };
-    simpan(d);
-    tampilkanAktif(d, cocok);
+    simpanSemua();
+    if (input) input.value = "";
+    if (pesan) pesan.hidden = true;
+    segarkan();
+    mulaiDetik();
     return true;
   }
 
@@ -351,27 +393,13 @@
   }
 
   /* Keadaan saat halaman dibuka. */
-  var tersimpan = baca();
-  if (!tersimpan) {
-    var dariTautan = kodeDariTautan();
-    if (dariTautan) {
-      /* Kode kampanye tidak ditaruh di kolom formulir, supaya tidak ikut
-         terbaca orang lain yang melihat layar. Kode biasa tetap ditampilkan. */
-      var cocokTautan = cariKode(dariTautan);
-      if (input && cocokTautan && !cocokTautan.hanya_tautan) input.value = dariTautan;
-      if (!klaim(dariTautan, true)) terapkan(false, null);
-    } else {
-      terapkan(false, null);
-    }
-  } else if (Date.now() >= tersimpan.habis) {
-    // Sudah pernah klaim dan waktunya lewat: tetap tertutup.
-    habiskan();
-  } else {
-    var cocokAwal = cariKode(tersimpan.kode);
-    if (cocokAwal) {
-      tampilkanAktif(tersimpan, cocokAwal);
-    } else {
-      terapkan(false, null);
-    }
-  }
+  var dariTautan = kodeDariTautan();
+  if (dariTautan) klaim(dariTautan, true);
+  segarkan();
+  if (
+    daftarPaketPromo().some(function (p) {
+      return klaimAktif(p);
+    })
+  )
+    mulaiDetik();
 })();
