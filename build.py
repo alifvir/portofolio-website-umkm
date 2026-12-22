@@ -956,6 +956,33 @@ def halaman_kontak():
 """ + kaki()
 
 
+def halaman_threads():
+    """Halaman perantara untuk tautan di Threads: pratinjau tautan miliknya
+    sendiri (belum tersimpan di cache Meta), lalu pengunjung dialihkan ke
+    beranda dengan kode THREADS50. Tidak masuk sitemap, tidak diindeks."""
+    kop = kepala(
+        f"Jasa Website UMKM Tangerang | {NAMA}",
+        "Jasa pembuatan website UMKM di Tangerang dan Jakarta. Diskon 50% "
+        "otomatis aktif lewat tautan ini. Bayar setelah website jadi.",
+        "beranda",
+        "/threads/",
+    ).replace("index, follow", "noindex, follow")
+    return kop + """
+<section class="hilang">
+  <div class="wrap" style="text-align:center">
+    <a href="/?kode=THREADS50" id="lanjut" aria-label="Buka website dengan diskon">
+      <img src="/assets/img/og-spesialis-umkm.png" alt="Jasa Website UMKM, mulai Rp300.000, bayar setelah website jadi" width="1200" height="630" style="max-width:100%;height:auto;border-radius:18px;box-shadow:8px 8px 0 #1b2a4a">
+    </a>
+    <p style="margin-top:22px">Kode THREADS50 aktif otomatis. Membuka website&hellip;</p>
+    <div class="hero__aksi" style="justify-content:center">
+      <a class="tombol" href="/?kode=THREADS50">Buka sekarang</a>
+    </div>
+  </div>
+</section>
+<script>setTimeout(function(){window.location.replace("/?kode=THREADS50");},2800);</script>
+""" + kaki()
+
+
 def halaman_404():
     return kepala(
         f"Halaman tidak ditemukan | {NAMA}",
@@ -1021,6 +1048,7 @@ def main():
     if FREELANCE:
         tulis("freelance/index.html", halaman_freelance())
     tulis("kontak/index.html", halaman_kontak())
+    tulis("threads/index.html", halaman_threads())
     tulis("404.html", halaman_404())
     tulis("assets/favicon.svg", FAVICON)
 
