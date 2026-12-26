@@ -311,6 +311,24 @@
         "Lokasi di Google Maps dan dua nomor WhatsApp"
       ],
       "fakta": "Buka 24 jam, harga mulai Rp200.000-an per rit dengan mobil engkel bak. Melayani Cipondoh dan sekitarnya."
+    },
+    {
+      "slug": "erna-florist",
+      "nama": "Erna Florist",
+      "bidang": "Florist & hadiah",
+      "kota": "Karawaci, Tangerang",
+      "url": "https://ernaflorist.com",
+      "domain": "ernaflorist.com",
+      "ringkas": "Situs berbahasa Inggris untuk toko bunga dengan domain sendiri. Katalog foto dibagi per kategori, dan harga tiap rangkaian bisa langsung ditanyakan lewat WhatsApp.",
+      "masalah": "Pilihan rangkaiannya banyak, dari buket sampai papan bunga, dan pesanannya datang dari berbagai kota. Tanpa situs sendiri, calon pembeli sulit melihat semuanya di satu tempat sebelum bertanya.",
+      "solusi": "Katalog foto disusun per kategori dengan tombol tanya harga yang membuka WhatsApp. Halaman kontak memuat kota yang dilayani, sehingga pembeli bisa mulai memesan dari kotanya.",
+      "isi": [
+        "Katalog foto: bunga segar, bunga artifisial, papan bunga, hampers",
+        "Tombol tanya harga lewat WhatsApp pada tiap rangkaian",
+        "Halaman Okiin Art (hadiah dan suvenir) dan profil pendiri",
+        "Daftar kota di Indonesia dan tujuan luar negeri, alamat toko, jam buka"
+      ],
+      "fakta": "Toko di Karawaci, Tangerang, buka setiap hari 09.00–18.00; pesanan online 24 jam. Melayani berbagai kota di Indonesia serta Singapura, Malaysia, dan Bangkok."
     }
   ],
   "paket": [
